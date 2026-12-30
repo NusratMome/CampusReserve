@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from datetime import datetime
 from sqlalchemy import CheckConstraint
 from sqlalchemy import Index
@@ -36,6 +37,16 @@ class Event(Base):
     ),
         Index("ix_events_start_time", "start_time"),
         Index("ix_events_organizer_id", "organizer_id"),
+        Index(
+            "uq_events_active_organizer_title_start",
+            "organizer_id",
+            text("lower(title)"),
+            "start_time",
+            unique=True,
+            postgresql_where=text(
+                "status IN ('draft', 'published')"
+            )
+        ),
 )
 
     event_id: Mapped[int] = mapped_column(
